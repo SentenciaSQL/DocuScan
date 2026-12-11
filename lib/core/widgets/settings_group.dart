@@ -2,7 +2,7 @@ import 'package:docuscan/app/theme/app_radii.dart';
 import 'package:docuscan/core/extensions/context_ext.dart';
 import 'package:docuscan/core/widgets/app_card.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 
 class SettingsGroup extends StatelessWidget {
   const SettingsGroup({super.key, required this.title, required this.children});

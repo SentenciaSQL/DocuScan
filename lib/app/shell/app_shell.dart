@@ -3,7 +3,7 @@ import 'package:docuscan/app/theme/app_spacing.dart';
 import 'package:docuscan/core/extensions/context_ext.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
