@@ -1,3 +1,4 @@
+import 'package:docuscan/features/documents/data/document_repository.dart';
 import 'package:docuscan/features/documents/domain/document.dart';
 import 'package:docuscan/features/documents/domain/document_filter.dart';
 import 'package:docuscan/features/documents/domain/document_library.dart';
@@ -9,12 +10,20 @@ import 'package:uuid/uuid.dart';
 class DocumentLibraryController extends Notifier<DocumentLibrary> {
   static const _uuid = Uuid();
 
+  DocumentRepository get _repo => ref.read(documentRepositoryProvider);
+
   @override
   DocumentLibrary build() {
-    return const DocumentLibrary(
-      documents: [],
-      folders: DefaultFolders.all,
-      filter: DocumentFilter(),
+    return ref.read(initialLibraryProvider);
+  }
+
+  Future<void> reload() async {
+    final filter = state.filter;
+    final loaded = await _repo.loadLibrary();
+    state = DocumentLibrary(
+      documents: loaded.documents,
+      folders: loaded.folders,
+      filter: filter,
     );
   }
 
@@ -48,65 +57,69 @@ class DocumentLibraryController extends Notifier<DocumentLibrary> {
     );
   }
 
-  void upsert(ScanDocument document) {
-    final documents = [...state.documents];
-    final index = documents.indexWhere((item) => item.id == document.id);
-    if (index >= 0) {
-      documents[index] = document;
-    } else {
-      documents.insert(0, document);
+  Future<void> upsert(ScanDocument document) async {
+    await _repo.upsertDocument(document);
+    await reload();
+  }
+
+  Future<void> delete(String id) async {
+    final document = byId(id);
+    if (document != null) {
+      await _repo.deleteDocument(document);
     }
-    state = DocumentLibrary(
-      documents: documents,
-      folders: state.folders,
-      filter: state.filter,
-    );
+    await reload();
   }
 
-  void delete(String id) {
-    state = DocumentLibrary(
-      documents: state.documents
-          .where((document) => document.id != id)
-          .toList(),
-      folders: state.folders,
-      filter: state.filter,
+  Future<void> toggleFavorite(String id) async {
+    final document = byId(id);
+    if (document == null) return;
+    await _repo.updateDocument(
+      document.copyWith(
+        isFavorite: !document.isFavorite,
+        modifiedAt: DateTime.now(),
+      ),
     );
+    await reload();
   }
 
-  void toggleFavorite(String id) {
-    state = DocumentLibrary(
-      documents: [
-        for (final document in state.documents)
-          if (document.id == id)
-            document.copyWith(
-              isFavorite: !document.isFavorite,
-              modifiedAt: DateTime.now(),
-            )
-          else
-            document,
-      ],
-      folders: state.folders,
-      filter: state.filter,
-    );
-  }
-
-  void rename(String id, String name) {
+  Future<void> rename(String id, String name) async {
     final trimmed = name.trim();
-    if (trimmed.isEmpty) return;
-    state = DocumentLibrary(
-      documents: [
-        for (final document in state.documents)
-          if (document.id == id)
-            document.copyWith(name: trimmed, modifiedAt: DateTime.now())
-          else
-            document,
-      ],
-      folders: state.folders,
-      filter: state.filter,
+    final document = byId(id);
+    if (trimmed.isEmpty || document == null) return;
+    await _repo.updateDocument(
+      document.copyWith(name: trimmed, modifiedAt: DateTime.now()),
     );
+    await reload();
   }
 
-  void createFolder(String name) {
+  Future<void> moveToFolder(String id, String folderId) async {
+    final document = byId(id);
+    if (document == null) return;
+    await _repo.updateDocument(
+      document.copyWith(folderId: folderId, modifiedAt: DateTime.now()),
+    );
+    await reload();
+  }
+
+  Future<void> setTags(String id, List<String> tags) async {
+    final document = byId(id);
+    if (document == null) return;
+    await _repo.updateDocument(
+      document.copyWith(tags: tags, modifiedAt: DateTime.now()),
+    );
+    await reload();
+  }
+
+  Future<void> updateOcr(String id, String ocrContent) async {
+    final document = byId(id);
+    if (document == null) return;
+    await _repo.updateDocument(
+      document.copyWith(ocrContent: ocrContent, modifiedAt: DateTime.now()),
+    );
+    await reload();
+  }
+
+  Future<void> createFolder(String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
     final folder = DocumentFolder(
@@ -114,41 +127,21 @@ class DocumentLibraryController extends Notifier<DocumentLibrary> {
       name: trimmed,
       isDefault: false,
     );
-    state = DocumentLibrary(
-      documents: state.documents,
-      folders: [...state.folders, folder],
-      filter: state.filter,
-    );
+    await _repo.insertFolder(folder);
+    await reload();
   }
 
-  void renameFolder(String id, String name) {
+  Future<void> renameFolder(String id, String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
-    state = DocumentLibrary(
-      documents: state.documents,
-      folders: [
-        for (final folder in state.folders)
-          if (folder.id == id) folder.copyWith(name: trimmed) else folder,
-      ],
-      filter: state.filter,
-    );
+    await _repo.renameFolder(id, trimmed);
+    await reload();
   }
 
-  void deleteFolder(String id) {
+  Future<void> deleteFolder(String id) async {
     if (DefaultFolders.all.any((folder) => folder.id == id)) return;
-    state = DocumentLibrary(
-      documents: [
-        for (final document in state.documents)
-          if (document.folderId == id)
-            document.copyWith(folderId: DefaultFolders.other.id)
-          else
-            document,
-      ],
-      folders: state.folders.where((folder) => folder.id != id).toList(),
-      filter: state.filter.folderId == id
-          ? const DocumentFilter()
-          : state.filter,
-    );
+    await _repo.deleteFolder(id);
+    await reload();
   }
 
   ScanDocument? byId(String id) {
@@ -158,6 +151,10 @@ class DocumentLibraryController extends Notifier<DocumentLibrary> {
     return null;
   }
 }
+
+final initialLibraryProvider = Provider<DocumentLibrary>((ref) {
+  throw StateError('initialLibraryProvider must be overridden in bootstrap.');
+});
 
 final documentLibraryProvider =
     NotifierProvider<DocumentLibraryController, DocumentLibrary>(

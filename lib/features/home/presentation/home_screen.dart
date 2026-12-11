@@ -5,8 +5,8 @@ import 'package:docuscan/core/widgets/app_avatar.dart';
 import 'package:docuscan/core/widgets/app_card.dart';
 import 'package:docuscan/core/widgets/app_empty_state.dart';
 import 'package:docuscan/core/widgets/app_page.dart';
-import 'package:docuscan/core/widgets/coming_soon_sheet.dart';
 import 'package:docuscan/core/widgets/document_tile.dart';
+import 'package:docuscan/features/scanner/presentation/scan_actions.dart';
 import 'package:docuscan/core/widgets/illustrations.dart';
 import 'package:docuscan/core/widgets/section_header.dart';
 import 'package:docuscan/core/widgets/stat_card.dart';
@@ -86,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 14),
                       FilledButton(
-                        onPressed: () => context.go('/scan'),
+                        onPressed: () => captureAndOpenReview(context, ref),
                         style: FilledButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: context.colors.primary,
@@ -129,27 +129,19 @@ class HomeScreen extends ConsumerWidget {
               _QuickAction(
                 icon: PhosphorIconsRegular.camera,
                 label: 'Scan',
-                onTap: () => context.go('/scan'),
+                onTap: () => captureAndOpenReview(context, ref),
               ),
               const SizedBox(width: 10),
               _QuickAction(
                 icon: PhosphorIconsRegular.filePdf,
                 label: 'Import PDF',
-                onTap: () => showUpcomingFeatureSheet(
-                  context,
-                  title: 'PDF import is next',
-                  message: 'File import lands with the document pipeline. For now, the library is ready to receive files locally.',
-                ),
+                onTap: () => importPdfToLibrary(context, ref),
               ),
               const SizedBox(width: 10),
               _QuickAction(
                 icon: PhosphorIconsRegular.image,
                 label: 'Import image',
-                onTap: () => showUpcomingFeatureSheet(
-                  context,
-                  title: 'Image import is next',
-                  message: 'JPG, JPEG, and PNG import will join the scanner workflow so every page uses the same editor.',
-                ),
+                onTap: () => importImagesAndOpenReview(context, ref),
               ),
               const SizedBox(width: 10),
               _QuickAction(

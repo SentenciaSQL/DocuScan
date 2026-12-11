@@ -2,8 +2,14 @@ import 'package:docuscan/app/shell/app_shell.dart';
 import 'package:docuscan/features/documents/presentation/document_details_screen.dart';
 import 'package:docuscan/features/documents/presentation/documents_screen.dart';
 import 'package:docuscan/features/documents/presentation/search_screen.dart';
+import 'package:docuscan/features/editor/presentation/crop_screen.dart';
+import 'package:docuscan/features/editor/presentation/page_editor_screen.dart';
 import 'package:docuscan/features/home/presentation/home_screen.dart';
+import 'package:docuscan/features/ocr/presentation/ocr_text_screen.dart';
+import 'package:docuscan/features/pdf/presentation/pdf_preview_screen.dart';
+import 'package:docuscan/features/scanner/presentation/camera_screen.dart';
 import 'package:docuscan/features/scanner/presentation/scan_hub_screen.dart';
+import 'package:docuscan/features/scanner/presentation/scan_review_screen.dart';
 import 'package:docuscan/features/settings/presentation/about_screen.dart';
 import 'package:docuscan/features/settings/presentation/appearance_screen.dart';
 import 'package:docuscan/features/settings/presentation/legal_screen.dart';
@@ -49,6 +55,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => DocumentDetailsScreen(
                       documentId: state.pathParameters['id']!,
                     ),
+                    routes: [
+                      GoRoute(
+                        parentNavigatorKey: _rootNavigatorKey,
+                        path: 'text',
+                        builder: (context, state) => OcrTextScreen(
+                          documentId: state.pathParameters['id']!,
+                        ),
+                      ),
+                      GoRoute(
+                        parentNavigatorKey: _rootNavigatorKey,
+                        path: 'pdf',
+                        builder: (context, state) => PdfPreviewScreen(
+                          documentId: state.pathParameters['id']!,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -60,6 +82,31 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: '/scan',
                 pageBuilder: (context, state) =>
                     const NoTransitionPage(child: ScanHubScreen()),
+                routes: [
+                  GoRoute(
+                    parentNavigatorKey: _rootNavigatorKey,
+                    path: 'camera',
+                    builder: (context, state) => const CameraScreen(),
+                  ),
+                  GoRoute(
+                    parentNavigatorKey: _rootNavigatorKey,
+                    path: 'review',
+                    builder: (context, state) => const ScanReviewScreen(),
+                  ),
+                  GoRoute(
+                    parentNavigatorKey: _rootNavigatorKey,
+                    path: 'edit/:pageId',
+                    builder: (context, state) => PageEditorScreen(
+                      pageId: state.pathParameters['pageId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    parentNavigatorKey: _rootNavigatorKey,
+                    path: 'crop/:pageId',
+                    builder: (context, state) =>
+                        CropScreen(pageId: state.pathParameters['pageId']!),
+                  ),
+                ],
               ),
             ],
           ),

@@ -4,6 +4,7 @@ import 'package:docuscan/core/widgets/app_avatar.dart';
 import 'package:docuscan/core/widgets/app_card.dart';
 import 'package:docuscan/core/widgets/app_page.dart';
 import 'package:docuscan/core/widgets/settings_group.dart';
+import 'package:docuscan/core/services/biometric_lock.dart';
 import 'package:docuscan/features/settings/domain/app_settings.dart';
 import 'package:docuscan/features/settings/presentation/settings_controller.dart';
 import 'package:docuscan/features/subscription/data/local_subscription_service.dart';
@@ -108,8 +109,33 @@ class SettingsScreen extends ConsumerWidget {
               SettingsTile(
                 icon: PhosphorIconsRegular.lock,
                 title: 'App lock',
-                subtitle: 'Biometric lock arrives with the security pass',
-                trailing: Switch(value: false, onChanged: null),
+                subtitle: settings.biometricLock
+                    ? 'Require Face ID, Touch ID, or passcode'
+                    : 'Lock the library when you leave the app',
+                trailing: Switch(
+                  value: settings.biometricLock,
+                  onChanged: (value) async {
+                    final service = ref.read(biometricLockServiceProvider);
+                    if (value) {
+                      final available = await service.isAvailable();
+                      if (!available) {
+                        if (context.mounted) {
+                          context.showToast(
+                            'This device does not support app lock.',
+                          );
+                        }
+                        return;
+                      }
+                      final ok = await service.authenticate(
+                        reason: 'Confirm to turn on DocuScan lock.',
+                      );
+                      if (!ok) return;
+                    }
+                    await ref
+                        .read(settingsControllerProvider.notifier)
+                        .setBiometricLock(value);
+                  },
+                ),
               ),
             ],
           ),

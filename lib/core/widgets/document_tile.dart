@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:docuscan/app/theme/app_radii.dart';
 import 'package:docuscan/core/extensions/context_ext.dart';
 import 'package:docuscan/core/extensions/date_ext.dart';
@@ -27,17 +29,19 @@ class DocumentGridCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: context.colors.primaryContainer.withValues(alpha: 0.55),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppRadii.lg),
-                ),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppRadii.lg),
               ),
               child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  const Center(child: DocumentThumb()),
+                  ColoredBox(
+                    color: context.colors.primaryContainer.withValues(
+                      alpha: 0.55,
+                    ),
+                    child: DocumentThumb(path: document.thumbnailPath),
+                  ),
                   Positioned(
                     top: 10,
                     left: 10,
@@ -108,14 +112,16 @@ class DocumentListTile extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       child: Row(
         children: [
-          Container(
-            width: 56,
-            height: 72,
-            decoration: BoxDecoration(
-              color: context.colors.primaryContainer.withValues(alpha: 0.7),
-              borderRadius: AppRadii.tile,
+          ClipRRect(
+            borderRadius: AppRadii.tile,
+            child: SizedBox(
+              width: 56,
+              height: 72,
+              child: ColoredBox(
+                color: context.colors.primaryContainer.withValues(alpha: 0.7),
+                child: DocumentThumb(size: 28, path: document.thumbnailPath),
+              ),
             ),
-            child: const DocumentThumb(size: 28),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -172,16 +178,33 @@ class DocumentListTile extends StatelessWidget {
 }
 
 class DocumentThumb extends StatelessWidget {
-  const DocumentThumb({super.key, this.size = 36});
+  const DocumentThumb({super.key, this.size = 36, this.path});
 
   final double size;
+  final String? path;
 
   @override
   Widget build(BuildContext context) {
-    return Icon(
-      PhosphorIconsRegular.scan,
-      size: size,
-      color: context.colors.primary,
+    final filePath = path;
+    if (filePath != null && File(filePath).existsSync()) {
+      return Image.file(
+        File(filePath),
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (_, _, _) => _fallback(context),
+      );
+    }
+    return _fallback(context);
+  }
+
+  Widget _fallback(BuildContext context) {
+    return Center(
+      child: Icon(
+        PhosphorIconsRegular.scan,
+        size: size,
+        color: context.colors.primary,
+      ),
     );
   }
 }

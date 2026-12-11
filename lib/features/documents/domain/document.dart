@@ -17,6 +17,7 @@ class ScanDocument extends Equatable {
     this.ocrContent = '',
     this.isFavorite = false,
     this.tags = const [],
+    this.pagePaths = const [],
   });
 
   final String id;
@@ -32,6 +33,7 @@ class ScanDocument extends Equatable {
   final String ocrContent;
   final bool isFavorite;
   final List<String> tags;
+  final List<String> pagePaths;
 
   bool get hasPdf => pdfPath != null && pdfPath!.isNotEmpty;
 
@@ -46,6 +48,7 @@ class ScanDocument extends Equatable {
     String? ocrContent,
     bool? isFavorite,
     List<String>? tags,
+    List<String>? pagePaths,
   }) {
     return ScanDocument(
       id: id,
@@ -61,6 +64,7 @@ class ScanDocument extends Equatable {
       ocrContent: ocrContent ?? this.ocrContent,
       isFavorite: isFavorite ?? this.isFavorite,
       tags: tags ?? this.tags,
+      pagePaths: pagePaths ?? this.pagePaths,
     );
   }
 
@@ -79,5 +83,6 @@ class ScanDocument extends Equatable {
     ocrContent,
     isFavorite,
     tags,
+    pagePaths,
   ];
 }
