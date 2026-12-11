@@ -80,7 +80,7 @@ Short version: feature-first Clean Architecture without extra layers. Riverpod i
 | `share_plus` | Share PDF / TXT |
 | `permission_handler` | Camera permission |
 | `local_auth` | App lock |
-| `phosphor_flutter` | Icons |
+| `phosphor_icons` | Icons (Flutter 3.43+ `IconData` is final) |
 
 ## Platform notes
 

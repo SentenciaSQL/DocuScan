@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:docuscan/features/documents/presentation/document_library_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 

@@ -12,7 +12,7 @@ import 'package:docuscan/features/scanner/presentation/scan_session_controller.d
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 import 'package:share_plus/share_plus.dart';
 
 class DocumentDetailsScreen extends ConsumerWidget {

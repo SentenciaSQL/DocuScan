@@ -5,7 +5,7 @@ import 'package:docuscan/core/widgets/app_page.dart';
 import 'package:docuscan/core/widgets/settings_group.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 
 final storageStatsProvider = FutureProvider<StorageStats>((ref) async {
   final paths = ref.watch(appPathsProvider);
