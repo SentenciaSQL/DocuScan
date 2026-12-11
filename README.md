@@ -2,75 +2,66 @@
 
 **Your documents, beautifully organized.**
 
-DocuScan is a Flutter mobile app for scanning paper, enhancing pages, extracting text on-device, and saving PDFs in a private local library.
+DocuScan is a Flutter mobile app for scanning paper, enhancing pages, extracting text on-device, and saving PDFs in a private local library. Nothing is uploaded.
 
-This repository currently ships **Phase 1**: foundation, design system, navigation, Home, Documents, Scan hub, and Settings. Camera capture, OCR, and PDF generation are intentionally not implemented yet.
-
-## Phase 1
-
-### What works
+## What works
 
 - Material 3 light and dark themes with a teal / navy palette
 - Bottom navigation: Home, Documents, prominent Scan, Settings
-- Tab state is preserved when switching sections
-- Home dashboard: greeting, scan card, stats, quick actions, recent empty state
-- Documents library: search, sort, grid/list, default folders, custom folders, empty states
-- Settings that persist on device: name, theme, PDF quality, page size, default filter, auto-naming, OCR language, auto-OCR
+- Native document scanner with automatic edges (ML Kit on Android, VisionKit on iOS)
+- Manual camera with flash, lens switch, and gallery import
+- Page review, reorder, crop, rotate, filters, brightness, contrast, undo/redo
+- On-device OCR (English, Spanish, French, Portuguese — Latin script)
+- Searchable PDF generation, preview, print, and share
+- Import JPG / JPEG / PNG / PDF into the same library
+- Drift persistence: documents, folders, tags, favorites, search including OCR text
+- Optional biometric / device-credential app lock
 - Storage screen with real local directory sizes and temp cleanup
 - In-app privacy policy, terms, and open-source licenses
 - Subscription service abstraction (free tier, no paywall on core features)
 
-### What is not in this build
-
-- Live camera, edge detection, crop editor
-- ML Kit OCR
-- PDF generation, preview, and sharing
-- File import of PDF/JPG/PNG
-- Drift/SQLite persistence of documents (library API is ready; storage is in-memory until Phase 6)
-
-The Scan tab is a real entry screen for the capture workflow. Opening the camera explains that capture is the next phase instead of faking a scanner.
-
 ## Requirements
 
 - Flutter 3.50 stable (Dart 3.14)
-- Android 7.0+ (API 24) — required later by ML Kit / VisionKit scanner plugins
-- iOS 15.0+ — required later by Google ML Kit Text Recognition
+- Android 7.0+ (API 24) — ML Kit Document Scanner / VisionKit scanner plugins
+- iOS 15.0+ — Google ML Kit Text Recognition
+
+This project does not include a web or desktop target.
 
 ## Run
 
 ```bash
 flutter pub get
+dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
-Use a physical Android or iOS device, or an emulator / simulator:
+Use a physical Android or iOS device for the native scanner. The emulator can still import images and PDFs:
 
 ```bash
 flutter devices
 flutter run -d <deviceId>
 ```
 
-This project does not include a web or desktop target.
+## Manual checks
 
-## Verify Phase 1 manually
-
-1. Launch the app and confirm the Home greeting, teal scan card, zeroed stats, and empty recent list.
-2. Switch to Documents, Settings, and Scan. Return to Home — scroll position and folder chips should still be there.
-3. Open Settings → Appearance and switch Light / Dark / System. The change should apply immediately and survive an app restart.
-4. Set a display name in Profile. Home should greet you with that name after restart.
-5. Change scanning and OCR defaults. Restart and confirm they remain.
-6. Create a custom folder from Documents (chip row → New folder). Long-press a custom folder to rename or delete. Default folders cannot be deleted.
-7. Open Search. With an empty library you should see the search empty state, not a crash.
-8. Open Storage. Document and cache sizes should be real byte counts. Clear temporary files and confirm the toast.
-9. Open Privacy policy, Terms, and Open-source licenses.
+1. Home → **Start scanning** opens the native document scanner (or a clear permission error). Save a page and confirm it appears in Documents with a thumbnail.
+2. Scan hub → gallery / image files / manual camera all reach the review list. Crop, rotate, and a filter persist after Save.
+3. After save, Details → Preview PDF opens a real PDF. Share produces a system share sheet. View text shows OCR (or **Recognize text** if auto-OCR was off).
+4. Import PDF from Home. Duplicate, rename, move, tag, favorite, and delete (files leave the sandbox).
+5. Search matches name, folder, tags, and OCR snippets.
+6. Settings → App lock. Enable, background the app, resume, and unlock with biometrics or the device passcode.
+7. Theme, display name, scanning, and OCR defaults survive a restart.
+8. Create a custom folder; long-press to rename or delete. Default folders cannot be deleted.
+9. Storage shows real byte counts. Clear temporary files.
 
 ## Architecture
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-Short version: Clean Architecture without extra layers. Features own domain models and presentation. Riverpod is the composition root. GoRouter owns navigation. SharedPreferences stores settings. Application documents / temp directories are created at startup for later scan and PDF files.
+Short version: feature-first Clean Architecture without extra layers. Riverpod is the composition root. GoRouter owns navigation. SharedPreferences stores settings. Drift stores the library. Capture, OCR, and PDF run on-device through `DocumentPipeline`.
 
-## Packages (Phase 1)
+## Packages
 
 | Package | Role |
 | --- | --- |
@@ -78,30 +69,36 @@ Short version: Clean Architecture without extra layers. Features own domain mode
 | `flutter_riverpod` | State and dependencies |
 | `go_router` | Navigation + stateful shell |
 | `shared_preferences` | Settings |
-| `path_provider` | App directories |
-| `package_info_plus` | Version in About |
-| `intl` | Dates |
-| `uuid` | Folder ids |
-| `equatable` | Value equality |
+| `path_provider` / `path` | App directories |
+| `drift` + `drift_flutter` + `sqlite3_flutter_libs` | Local library |
+| `cunning_document_scanner` | ML Kit / VisionKit capture + edges |
+| `camera` | Manual camera fallback |
+| `image_picker` / `file_picker` | Gallery and file import |
+| `image` / `crop_your_image` | Filters, rotate, crop |
+| `google_mlkit_text_recognition` | On-device OCR (Latin) |
+| `pdf` / `printing` | Searchable PDF + preview |
+| `share_plus` | Share PDF / TXT |
+| `permission_handler` | Camera permission |
+| `local_auth` | App lock |
 | `phosphor_flutter` | Icons |
 
 ## Platform notes
 
-- **Android document scanner APIs are not available on iOS.** Phase 2 will use ML Kit Document Scanner on Android (Play services) and VisionKit (or a camera + crop fallback) on iOS.
+- **Android document scanner APIs are not available on iOS.** Android uses ML Kit Document Scanner (Play services) with a crop fallback. iOS uses VisionKit through the same plugin.
 - OCR via Google ML Kit is on-device. iOS currently supports the Latin script only, which covers English, Spanish, French, and Portuguese.
-- No documents leave the device in this version. There is no analytics SDK and no backend.
+- No documents leave the device. There is no analytics SDK and no backend.
 - Android `minSdk` is 24. iOS deployment target is 15.0.
+- `MainActivity` extends `FlutterFragmentActivity` so `local_auth` can present the biometric prompt.
 
 ## Privacy
 
-Scans, PDFs, and OCR text are stored only in the app sandbox. Temporary files can be cleared from Settings. Camera and photo permission strings are already in iOS `Info.plist` for later phases; Android camera permission will be added when capture is implemented so the store listing does not request unused hardware access.
+Scans, PDFs, and OCR text are stored only in the app sandbox. Temporary files can be cleared from Settings. Camera, photos, and Face ID usage strings are in iOS `Info.plist`. Android declares camera, media images, and biometric permissions and requests them at the moment of use.
 
-## Next phases (need approval)
+## Store prep
 
-2. Camera and document detection  
-3. Image editor  
-4. OCR  
-5. PDF generation  
-6. Persistent document management  
-7. Polish, permissions, accessibility  
-8. Release assets and store metadata
+- Application id: `com.docuscan.docuscan`
+- Display name: DocuScan
+- Version: `1.0.0+1` in `pubspec.yaml`
+- Launcher icons live under `android/app/src/main/res/mipmap-*` and `ios/Runner/Assets.xcassets`
+- Signing: debug keys are used for `flutter run --release` until a store keystore / Apple team is attached
+- Privacy nutrition: data is not collected; camera and photos are used only for scanning/import; Face ID is optional app lock

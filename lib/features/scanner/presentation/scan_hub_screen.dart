@@ -1,16 +1,17 @@
 import 'package:docuscan/core/extensions/context_ext.dart';
 import 'package:docuscan/core/widgets/app_card.dart';
 import 'package:docuscan/core/widgets/app_page.dart';
-import 'package:docuscan/core/widgets/coming_soon_sheet.dart';
 import 'package:docuscan/core/widgets/illustrations.dart';
+import 'package:docuscan/features/scanner/presentation/scan_actions.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
-class ScanHubScreen extends StatelessWidget {
+class ScanHubScreen extends ConsumerWidget {
   const ScanHubScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return AppPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,7 +31,7 @@ class ScanHubScreen extends StatelessWidget {
             child: Column(
               children: [
                 Container(
-                  height: 280,
+                  height: 220,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: const Color(0xFF101820),
@@ -41,30 +42,13 @@ class ScanHubScreen extends StatelessWidget {
                     children: [
                       const EmptyIllustration(
                         kind: EmptyIllustrationKind.scan,
-                        size: 180,
-                      ),
-                      Positioned(
-                        top: 16,
-                        left: 16,
-                        right: 16,
-                        child: Row(
-                          children: [
-                            _ViewfinderChip(
-                              icon: PhosphorIconsRegular.lightning,
-                              label: 'Flash',
-                            ),
-                            const Spacer(),
-                            _ViewfinderChip(
-                              icon: PhosphorIconsRegular.cameraRotate,
-                              label: 'Flip',
-                            ),
-                          ],
-                        ),
+                        size: 160,
                       ),
                       Positioned(
                         bottom: 18,
                         child: Text(
-                          'Align the document inside the frame',
+                          'Automatic edges on Android (ML Kit) and iOS (VisionKit)',
+                          textAlign: TextAlign.center,
                           style: context.texts.bodySmall?.copyWith(
                             color: Colors.white70,
                           ),
@@ -75,29 +59,33 @@ class ScanHubScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 FilledButton.icon(
-                  onPressed: () => showUpcomingFeatureSheet(
-                    context,
-                    title: 'Camera capture is next',
-                    message: 'Phase 2 opens the device camera with flash, gallery import, edge detection, and multi-page capture. This screen is the home for that workflow.',
-                  ),
-                  icon: Icon(PhosphorIconsFill.camera, size: 18),
-                  label: const Text('Open camera'),
+                  onPressed: () => captureAndOpenReview(context, ref),
+                  icon: Icon(PhosphorIconsFill.scan, size: 18),
+                  label: const Text('Scan document'),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
-                  onPressed: () => showUpcomingFeatureSheet(
-                    context,
-                    title: 'Gallery import is next',
-                    message: 'You will be able to pick photos from the gallery and run the same crop and enhance tools as a live capture.',
-                  ),
+                  onPressed: () => importImagesAndOpenReview(context, ref),
                   icon: Icon(PhosphorIconsRegular.images, size: 18),
                   label: const Text('Choose from gallery'),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () => openManualCamera(context, ref),
+                  icon: Icon(PhosphorIconsRegular.camera, size: 18),
+                  label: const Text('Manual camera'),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () => importFilesAndOpenReview(context, ref),
+                  icon: Icon(PhosphorIconsRegular.fileImage, size: 18),
+                  label: const Text('Import image files'),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 18),
-          Text('How a scan will work', style: context.texts.titleMedium),
+          Text('How a scan works', style: context.texts.titleMedium),
           const SizedBox(height: 10),
           const _StepTile(
             index: '1',
@@ -113,34 +101,6 @@ class ScanHubScreen extends StatelessWidget {
             index: '3',
             title: 'Recognize and save',
             body: 'Extract text locally, then generate a PDF in your library.',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ViewfinderChip extends StatelessWidget {
-  const _ViewfinderChip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 14, color: Colors.white),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
         ],
       ),

@@ -18,3 +18,15 @@ class PermissionFailure extends AppFailure {
 class UnsupportedFileFailure extends AppFailure {
   const UnsupportedFileFailure(super.message);
 }
+
+class ScanFailure extends AppFailure {
+  const ScanFailure(super.message);
+}
+
+class OcrFailure extends AppFailure {
+  const OcrFailure(super.message);
+}
+
+class PdfFailure extends AppFailure {
+  const PdfFailure(super.message);
+}

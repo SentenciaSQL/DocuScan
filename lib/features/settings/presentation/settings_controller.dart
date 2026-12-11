@@ -42,6 +42,9 @@ class SettingsController extends Notifier<AppSettings> {
 
   Future<void> setSort(DocumentSort value) =>
       update((current) => current.copyWith(sort: value));
+
+  Future<void> setBiometricLock(bool value) =>
+      update((current) => current.copyWith(biometricLock: value));
 }
 
 final settingsControllerProvider =
