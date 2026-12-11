@@ -1,6 +1,6 @@
 import 'package:docuscan/core/extensions/context_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 
 class AppSearchField extends StatelessWidget {
   const AppSearchField({

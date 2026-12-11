@@ -6,7 +6,7 @@ import 'package:docuscan/core/extensions/date_ext.dart';
 import 'package:docuscan/core/widgets/app_card.dart';
 import 'package:docuscan/features/documents/domain/document.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:phosphor_icons/phosphor_icons.dart';
 
 class DocumentGridCard extends StatelessWidget {
   const DocumentGridCard({
